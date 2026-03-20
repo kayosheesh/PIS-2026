@@ -1,0 +1,46 @@
+@startuml
+title Мини-LMS: уведомление преподавателю недоступно, сдача сохранена
+
+actor "Студент" as Student
+participant "Web UI" as UI
+participant "LMS API" as API
+collections "Файловое хранилище" as Storage
+database "База данных" as DB
+participant "Сервис уведомлений" as Notify
+queue "Очередь retry" as Retry
+
+Student -> UI: Отправить решение
+UI -> API: POST /assignments/{id}/submissions
+activate API
+
+API -> DB: Проверить доступ и дедлайн
+DB --> API: OK
+
+API -> Storage: Сохранить файл решения
+activate Storage
+Storage --> API: file_url
+deactivate Storage
+
+API -> DB: BEGIN
+API -> DB: Создать запись о сдаче
+API -> DB: Установить статус SUBMITTED
+API -> DB: Зафиксировать время отправки
+API -> DB: COMMIT
+
+API -> Notify: Отправить уведомление преподавателю
+activate Notify
+Notify --> API: timeout / error
+deactivate Notify
+
+API -[#red,dashed]> Retry: Поставить задачу на повтор
+API --> UI: 201 Created
+deactivate API
+
+UI --> Student: Показать успешное подтверждение
+
+note over API, Retry
+  Основная бизнес-операция завершена успешно.
+  Ошибка уведомления не отменяет сохранение сдачи.
+end note
+
+@enduml

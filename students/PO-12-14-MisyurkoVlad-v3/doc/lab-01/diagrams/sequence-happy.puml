@@ -1,0 +1,45 @@
+@startuml
+title Мини-LMS: успешная отправка решения задания на проверку
+
+actor "Студент" as Student
+participant "Web UI" as UI
+participant "LMS API" as API
+collections "Файловое хранилище" as Storage
+database "База данных" as DB
+queue "Очередь уведомлений" as Queue
+
+Student -> UI: Открыть страницу задания
+UI -> API: GET /assignments/{id}
+activate API
+API -> DB: Получить задание и права доступа
+DB --> API: Данные задания
+API --> UI: 200 OK
+deactivate API
+
+Student -> UI: Прикрепить файл и нажать "Отправить"
+UI -> API: POST /assignments/{id}/submissions
+activate API
+
+API -> DB: Проверить доступ студента
+DB --> API: OK
+API -> DB: Проверить дедлайн
+DB --> API: OK
+
+API -> Storage: Сохранить файл решения
+activate Storage
+Storage --> API: file_url
+deactivate Storage
+
+API -> DB: BEGIN
+API -> DB: Создать запись о сдаче
+API -> DB: Установить статус SUBMITTED
+API -> DB: Зафиксировать время отправки
+API -> DB: COMMIT
+
+API -[#blue,dashed]> Queue: Поставить уведомление преподавателю
+API --> UI: 201 Created
+deactivate API
+
+UI --> Student: Показать подтверждение
+
+@enduml
