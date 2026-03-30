@@ -4,13 +4,24 @@
 
 ## Текущий этап
 
-На `lab-02` в проекте заложен архитектурный скелет для `Submission Service` в стиле hexagonal architecture.
+На `lab-03` доменный слой завершен: добавлены сущности, value objects, агрегат `Submission`, доменные события и unit-тесты инвариантов.
 
 ## Слои
 
 - `src/domain/` — доменные сущности и исключения;
+- `src/domain/entities/` — entity-модели;
+- `src/domain/value_objects/` — immutable value objects;
+- `src/domain/events/` — доменные события;
 - `src/application/` — порты и application service;
 - `src/infrastructure/` — адаптеры и DI-конфигурация.
+
+## Что реализовано в lab-03
+
+- `Assignment` валидирует публикацию, дедлайн и размер файла перед приемом решения;
+- `Student` защищает правила зачисления на курсы;
+- `Course` управляет публикацией и архивацией без публичных сеттеров;
+- `Submission` выступает aggregate root и контролирует отправку, замену файла, оценивание и буфер событий;
+- тесты в `tests/` покрывают value objects, entity, aggregate invariants и domain events.
 
 ## Центральный use-case
 

@@ -1,7 +1,10 @@
 """In-memory assignment repository adapter."""
 
+from datetime import datetime
+
 from src.application.port.outbound.assignment_repository import AssignmentRepository
-from src.domain.models.assignment import Assignment
+from src.domain.entities.assignment import Assignment
+from src.domain.value_objects.deadline import Deadline
 
 
 class InMemoryAssignmentRepository(AssignmentRepository):
@@ -13,9 +16,10 @@ class InMemoryAssignmentRepository(AssignmentRepository):
                 assignment_id="assignment-001",
                 course_id="course-001",
                 title="Upload final solution",
-                deadline="2026-04-30T23:59:59",
+                deadline=Deadline(datetime(2026, 4, 30, 23, 59, 59)),
             )
         }
+        self._assignments["assignment-001"].publish()
 
     def find_by_id(self, assignment_id: str):
         return self._assignments.get(assignment_id)
