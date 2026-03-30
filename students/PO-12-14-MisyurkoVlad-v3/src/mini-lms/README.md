@@ -4,7 +4,7 @@
 
 ## Текущий этап
 
-На `lab-04` поверх доменного слоя реализован application layer с CQRS-разделением на команды, запросы, handlers и фасад `SubmissionService`.
+На `lab-05` поверх domain и application слоев реализован infrastructure layer: FastAPI API, SQLAlchemy repository, конфигурация БД и docker-compose для PostgreSQL.
 
 ## Слои
 
@@ -15,13 +15,14 @@
 - `src/application/` — порты и application service;
 - `src/infrastructure/` — адаптеры и DI-конфигурация.
 
-## Что реализовано в lab-04
+## Что реализовано в lab-05
 
-- команды `SubmitSolutionCommand`, `ReplaceSubmissionFileCommand`, `GradeSubmissionCommand`;
-- query DTO для чтения одной сдачи и списка сдач студента;
-- отдельные command/query handlers с сохранением агрегатов и публикацией событий;
-- фасад `SubmissionService`, скрывающий детали orchestration;
-- тесты `tests/` покрывают и доменный слой, и application handlers.
+- SQLAlchemy-модели `AssignmentOrm` и `SubmissionOrm`;
+- repository-адаптеры для `AssignmentRepository` и `SubmissionRepository`;
+- FastAPI router с endpoint-ами для отправки, чтения, обновления и оценки сдач;
+- database bootstrap и сидирование базового задания;
+- `docker-compose.yml` для запуска приложения и PostgreSQL;
+- интеграционные тесты API на SQLite через `TestClient`.
 
 ## Центральный use-case
 

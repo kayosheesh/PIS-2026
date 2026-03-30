@@ -1,23 +1,12 @@
-"""Minimal entry point for lab-02 architecture demo."""
+"""Application entrypoint for Mini-LMS infrastructure layer."""
 
-from src.infrastructure.config.dependency_injection import DependencyContainer
+from src.infrastructure.adapter.inbound.submission_controller import create_app
 
 
-def main() -> None:
-    """Runs a tiny demo through inbound adapter."""
-    container = DependencyContainer()
-    controller = container.get_submission_controller()
-    created = controller.submit(
-        {
-            "assignment_id": "assignment-001",
-            "student_id": "student-001",
-            "file_name": "solution.zip",
-        }
-    )
-    loaded = controller.get_submission(created["submission_id"])
-    print(created)
-    print(loaded)
+app = create_app()
 
 
 if __name__ == "__main__":
-    main()
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
