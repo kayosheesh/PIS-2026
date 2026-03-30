@@ -14,3 +14,10 @@ class InMemorySubmissionRepository(SubmissionRepository):
 
     def find_by_id(self, submission_id: str):
         return self._submissions.get(submission_id)
+
+    def find_by_student_id(self, student_id: str):
+        return [
+            submission
+            for submission in self._submissions.values()
+            if submission.student_id == student_id
+        ]

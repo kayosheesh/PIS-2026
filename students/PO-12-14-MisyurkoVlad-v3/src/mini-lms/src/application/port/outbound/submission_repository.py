@@ -13,3 +13,7 @@ class SubmissionRepository(ABC):
     @abstractmethod
     def find_by_id(self, submission_id: str):
         """Finds submission by id."""
+
+    @abstractmethod
+    def find_by_student_id(self, student_id: str):
+        """Finds all submissions belonging to a student."""

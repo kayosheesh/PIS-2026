@@ -4,7 +4,7 @@
 
 ## Текущий этап
 
-На `lab-03` доменный слой завершен: добавлены сущности, value objects, агрегат `Submission`, доменные события и unit-тесты инвариантов.
+На `lab-04` поверх доменного слоя реализован application layer с CQRS-разделением на команды, запросы, handlers и фасад `SubmissionService`.
 
 ## Слои
 
@@ -15,13 +15,13 @@
 - `src/application/` — порты и application service;
 - `src/infrastructure/` — адаптеры и DI-конфигурация.
 
-## Что реализовано в lab-03
+## Что реализовано в lab-04
 
-- `Assignment` валидирует публикацию, дедлайн и размер файла перед приемом решения;
-- `Student` защищает правила зачисления на курсы;
-- `Course` управляет публикацией и архивацией без публичных сеттеров;
-- `Submission` выступает aggregate root и контролирует отправку, замену файла, оценивание и буфер событий;
-- тесты в `tests/` покрывают value objects, entity, aggregate invariants и domain events.
+- команды `SubmitSolutionCommand`, `ReplaceSubmissionFileCommand`, `GradeSubmissionCommand`;
+- query DTO для чтения одной сдачи и списка сдач студента;
+- отдельные command/query handlers с сохранением агрегатов и публикацией событий;
+- фасад `SubmissionService`, скрывающий детали orchestration;
+- тесты `tests/` покрывают и доменный слой, и application handlers.
 
 ## Центральный use-case
 
