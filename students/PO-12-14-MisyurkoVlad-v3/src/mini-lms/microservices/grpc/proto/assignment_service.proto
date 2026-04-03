@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package mini_lms.assignment.v1;
+
+// Assignment service contract for inter-service communication.
+service AssignmentService {
+  // Unary RPC for loading a single assignment by its identifier.
+  rpc GetAssignment(GetAssignmentRequest) returns (GetAssignmentResponse);
+
+  // Unary RPC for loading all assignments owned by Assignment Service.
+  rpc ListAssignments(ListAssignmentsRequest) returns (ListAssignmentsResponse);
+
+  // Server-side streaming of currently published assignments.
+  rpc StreamPublishedAssignments(StreamPublishedAssignmentsRequest) returns (stream Assignment);
+}
+
+message Assignment {
+  string assignment_id = 1;
+  string course_id = 2;
+  string title = 3;
+  bool is_published = 4;
+}
+
+message GetAssignmentRequest {
+  string assignment_id = 1;
+}
+
+message GetAssignmentResponse {
+  Assignment assignment = 1;
+  bool found = 2;
+}
+
+message ListAssignmentsRequest {}
+
+message ListAssignmentsResponse {
+  repeated Assignment assignments = 1;
+}
+
+message StreamPublishedAssignmentsRequest {}

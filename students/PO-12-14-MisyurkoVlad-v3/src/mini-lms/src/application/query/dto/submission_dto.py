@@ -10,9 +10,12 @@ class SubmissionDto:
 
     submission_id: str
     assignment_id: str
+    assignment_title: str
+    course_id: str
     student_id: str
     status: str
     file_name: str | None
     storage_path: str | None
+    created_at: datetime
     submitted_at: datetime | None
     grade: int | None

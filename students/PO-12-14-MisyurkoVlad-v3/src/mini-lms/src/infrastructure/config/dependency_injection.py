@@ -25,8 +25,14 @@ from src.domain.value_objects.deadline import Deadline
 from src.infrastructure.adapter.outbound.in_memory_assignment_repository import (
     InMemoryAssignmentRepository,
 )
+from src.infrastructure.adapter.outbound.in_memory_submission_read_repository import (
+    InMemorySubmissionReadRepository,
+)
 from src.infrastructure.adapter.outbound.in_memory_submission_repository import (
     InMemorySubmissionRepository,
+)
+from src.infrastructure.adapter.outbound.composite_event_publisher import (
+    CompositeEventPublisher,
 )
 from src.infrastructure.adapter.outbound.local_file_storage import LocalFileStorage
 from src.infrastructure.adapter.outbound.logging_event_publisher import (
@@ -35,13 +41,23 @@ from src.infrastructure.adapter.outbound.logging_event_publisher import (
 from src.infrastructure.adapter.outbound.logging_notification_service import (
     LoggingNotificationService,
 )
+from src.infrastructure.adapter.outbound.projection_event_publisher import (
+    ProjectionEventPublisher,
+)
 from src.infrastructure.adapter.outbound.sqlalchemy_assignment_repository import (
     SqlAlchemyAssignmentRepository,
+)
+from src.infrastructure.adapter.outbound.sqlalchemy_submission_read_repository import (
+    SqlAlchemySubmissionReadRepository,
 )
 from src.infrastructure.adapter.outbound.sqlalchemy_submission_repository import (
     SqlAlchemySubmissionRepository,
 )
 from src.infrastructure.config.database import SessionLocal, engine
+from src.infrastructure.cqrs.projection.submission_projection import (
+    InMemorySubmissionProjection,
+    SqlAlchemySubmissionProjection,
+)
 from src.infrastructure.orm.models import AssignmentOrm, Base
 
 
@@ -76,16 +92,34 @@ def build_submission_service(session: Session | None = None) -> SubmissionServic
     mode = os.getenv("MINI_LMS_MODE", "db")
     file_storage = LocalFileStorage()
     notification_service = LoggingNotificationService()
-    event_publisher = LoggingEventPublisher()
+    logging_event_publisher = LoggingEventPublisher()
 
     if mode == "memory":
         assignment_repository = InMemoryAssignmentRepository()
         submission_repository = InMemorySubmissionRepository()
+        submission_read_repository = InMemorySubmissionReadRepository()
+        projection = InMemorySubmissionProjection(
+            assignment_repository=assignment_repository,
+            submission_repository=submission_repository,
+            read_repository=submission_read_repository,
+        )
     else:
         init_database()
         active_session = session or SessionLocal()
         assignment_repository = SqlAlchemyAssignmentRepository(active_session)
         submission_repository = SqlAlchemySubmissionRepository(active_session)
+        submission_read_repository = SqlAlchemySubmissionReadRepository(active_session)
+        projection = SqlAlchemySubmissionProjection(
+            session=active_session,
+            read_repository=submission_read_repository,
+        )
+
+    event_publisher = CompositeEventPublisher(
+        [
+            logging_event_publisher,
+            ProjectionEventPublisher(projection),
+        ]
+    )
 
     submit_solution_handler = SubmitSolutionHandler(
         submission_repository=submission_repository,
@@ -104,10 +138,10 @@ def build_submission_service(session: Session | None = None) -> SubmissionServic
         event_publisher=event_publisher,
     )
     get_submission_by_id_handler = GetSubmissionByIdHandler(
-        submission_repository=submission_repository,
+        submission_read_repository=submission_read_repository,
     )
     list_submissions_by_student_handler = ListSubmissionsByStudentHandler(
-        submission_repository=submission_repository,
+        submission_read_repository=submission_read_repository,
     )
 
     return SubmissionService(

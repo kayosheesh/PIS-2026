@@ -1,37 +1,45 @@
 # Mini-LMS
 
-Единый проект для всех лабораторных работ по варианту 3.
+Единый проект для лабораторных работ по варианту 3.
 
 ## Текущий этап
 
-На `lab-05` поверх domain и application слоев реализован infrastructure layer: FastAPI API, SQLAlchemy repository, конфигурация БД и docker-compose для PostgreSQL.
+На `lab-09` система доведена до межсервисного gRPC-взаимодействия:
+- основной монолит Mini-LMS сохраняет domain, application и infrastructure слои;
+- поверх него есть `CQRS` read-side для `SubmissionView`;
+- в `microservices/` выделены bounded contexts `submission`, `assignment` и `notification`;
+- между сервисами добавлен gRPC-транспорт на базе Protocol Buffers.
 
-## Слои
+## Основные части проекта
 
-- `src/domain/` — доменные сущности и исключения;
-- `src/domain/entities/` — entity-модели;
-- `src/domain/value_objects/` — immutable value objects;
-- `src/domain/events/` — доменные события;
-- `src/application/` — порты и application service;
-- `src/infrastructure/` — адаптеры и DI-конфигурация.
+- `src/domain/` - доменные сущности, value objects, агрегат и события;
+- `src/application/` - команды, запросы, handlers и порты;
+- `src/infrastructure/` - адаптеры, ORM, DI и CQRS projection;
+- `microservices/` - микросервисная версия архитектуры с event bus, gateway и circuit breaker;
+- `tests/` - unit, integration, CQRS и microservices тесты.
 
-## Что реализовано в lab-05
+## Что реализовано в lab-09
 
-- SQLAlchemy-модели `AssignmentOrm` и `SubmissionOrm`;
-- repository-адаптеры для `AssignmentRepository` и `SubmissionRepository`;
-- FastAPI router с endpoint-ами для отправки, чтения, обновления и оценки сдач;
-- database bootstrap и сидирование базового задания;
-- `docker-compose.yml` для запуска приложения и PostgreSQL;
-- интеграционные тесты API на SQLite через `TestClient`.
+- `Submission Service` как отдельный bounded context с собственным store;
+- `Assignment Service` с отдельным REST API и собственной моделью данных;
+- `Notification Service`, который подписывается на интеграционные события;
+- `InMemoryEventBus` для локальной асинхронной коммуникации и `RabbitMQConfig` для docker-сценария;
+- `CircuitBreaker` и `AssignmentGateway` для защиты submission-сервиса от падения assignment-сервиса;
+- `nginx` API Gateway с маршрутизацией по сервисам;
+- `docker-compose.yml` для запуска сервисов, RabbitMQ и gateway;
+- `.proto` контракт `AssignmentService` для межсервисного RPC;
+- сервер, клиент и generated-код для gRPC;
+- server-side streaming для опубликованных заданий;
+- тесты на межсервисное взаимодействие, отказоустойчивость и gRPC transport.
 
 ## Центральный use-case
 
-`Студент отправляет решение задания на проверку`
+`Submission Service` получает данные о задании через gRPC, студент отправляет решение, система публикует событие, а `Notification Service` формирует уведомление`
 
 ## Принцип зависимостей
 
-Зависимости направлены внутрь:
+В монолите зависимости по-прежнему направлены внутрь:
 
 `infrastructure -> application -> domain`
 
-Доменный слой не зависит от контроллеров, файлового хранилища и конкретных реализаций репозиториев.
+В микросервисной части каждый bounded context изолирован по данным и взаимодействует с другими только через API или события.

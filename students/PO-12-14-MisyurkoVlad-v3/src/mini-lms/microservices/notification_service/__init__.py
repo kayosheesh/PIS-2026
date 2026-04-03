@@ -1,0 +1,1 @@
+"""Notification service bounded context."""
